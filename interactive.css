@@ -1,0 +1,274 @@
+/* =====================================================
+   interactive.css —— 新增互动层样式(完全独立,不修改原有 CSS)
+   所有类名都以 mx- 开头,避免与原代码冲突
+   ===================================================== */
+
+/* ---------- 全局特效画布(光标拖尾/点击爆裂的爱心) ---------- */
+#mx-fx {
+    position: fixed; inset: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 9990;
+}
+
+/* ---------- 滚动进度条 ---------- */
+#mx-progress {
+    position: fixed; top: 0; left: 0; height: 3px; width: 0;
+    background: linear-gradient(90deg, #7A1C79, #c471ed, #ff9a9e);
+    box-shadow: 0 0 10px rgba(196, 113, 237, .8);
+    z-index: 9995; transition: width .1s linear;
+}
+
+/* ---------- 右下角悬浮控制按钮 ---------- */
+.mx-fab-group {
+    position: fixed; right: 1.2rem; bottom: 1.2rem; z-index: 9000;
+    display: flex; flex-direction: column; gap: .7rem; align-items: center;
+}
+.mx-fab {
+    width: 46px; height: 46px; border-radius: 50%;
+    background: rgba(255,255,255,.06);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,.18);
+    color: #fff; font-size: 1.15rem; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all .3s ease; box-shadow: 0 4px 20px rgba(0,0,0,.5);
+}
+.mx-fab:hover { border-color: rgba(196,113,237,.8); box-shadow: 0 0 18px var(--accent-glow); transform: translateY(-2px); }
+.mx-fab.is-on { background: rgba(122,28,121,.55); box-shadow: 0 0 20px var(--accent-glow); }
+.mx-fab.is-on span { display: inline-block; animation: mxSpin 3s linear infinite; }
+#mx-top { opacity: 0; pointer-events: none; transform: translateY(10px); }
+#mx-top.show { opacity: 1; pointer-events: auto; transform: none; }
+@keyframes mxSpin { to { transform: rotate(360deg); } }
+
+/* ---------- Toast 提示 ---------- */
+#mx-toast {
+    position: fixed; left: 50%; bottom: 5.5rem; z-index: 10050;
+    transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
+    padding: .7rem 1.4rem; border-radius: 999px; max-width: 86vw; text-align: center;
+    background: rgba(20, 10, 35, .88); border: 1px solid rgba(196,113,237,.5);
+    box-shadow: 0 0 25px rgba(122,28,121,.5); color: #fff; font-size: .9rem;
+    transition: all .4s ease;
+}
+#mx-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- 滚动浮现 ---------- */
+.mx-reveal { opacity: 0; transform: translateY(36px); transition: opacity .9s ease, transform .9s cubic-bezier(.25,1,.5,1); }
+.mx-reveal.mx-in { opacity: 1; transform: none; }
+
+/* ---------- 流星(可点击许愿) ---------- */
+.mx-shooting {
+    position: fixed; width: 22px; height: 22px; z-index: 8000; cursor: pointer;
+    animation: mxShoot 2.2s ease-in forwards;
+}
+.mx-shooting::before {
+    content: ''; position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px;
+    background: #fff; border-radius: 50%; box-shadow: 0 0 10px 3px rgba(255,255,255,.9);
+}
+.mx-shooting::after {
+    content: ''; position: absolute; left: 50%; top: 50%; width: 150px; height: 2px;
+    background: linear-gradient(to right, #fff, transparent);
+    transform-origin: 0 50%; transform: rotate(-33deg);
+}
+@keyframes mxShoot {
+    0% { opacity: 0; transform: translate3d(0,0,0); }
+    10% { opacity: 1; }
+    100% { opacity: 0; transform: translate3d(-720px, 470px, 0); }
+}
+
+/* ---------- 倒计时附加信息 ---------- */
+.mx-love-info { margin-top: 2.2rem; }
+.mx-love-line { font-size: .95rem; color: #cbd5e1; letter-spacing: .06em; }
+.mx-love-line b { color: #fff; font-family: 'Cinzel', serif; font-size: 1.15rem; }
+.mx-chips { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; margin-top: 1rem; }
+.mx-chip {
+    padding: .3rem .8rem; border-radius: 999px; font-size: .75rem; letter-spacing: .08em;
+    border: 1px solid rgba(255,255,255,.15); color: rgba(255,255,255,.4);
+    background: transparent; cursor: pointer; transition: all .3s ease;
+}
+.mx-chip:hover { transform: translateY(-2px); }
+.mx-chip.on {
+    color: #fff; border-color: rgba(196,113,237,.8);
+    background: linear-gradient(135deg, rgba(122,28,121,.7), rgba(196,113,237,.35));
+    box-shadow: 0 0 12px var(--accent-glow);
+}
+.mx-hint { font-size: .8rem; color: #94a3b8; letter-spacing: .08em; }
+
+/* ---------- 星系附加 ---------- */
+.sun { cursor: pointer; }
+.sun.mx-pulse { animation: mxSun .7s ease; }
+@keyframes mxSun { 0%,100% { filter: brightness(1); } 40% { filter: brightness(1.5) saturate(1.4); } }
+.mx-universe-hint { margin-top: .5rem; position: relative; z-index: 5; }
+
+/* ---------- 新增板块通用 ---------- */
+.mx-section { padding: 6rem 1.5rem; max-width: 64rem; margin: 0 auto; text-align: center; position: relative; z-index: 5; }
+.mx-section h2 { font-family: 'Cinzel', serif; font-size: 2rem; margin-bottom: 1rem; }
+@media (min-width: 768px) { .mx-section h2 { font-size: 2.5rem; } }
+.mx-sub { color: #9ca3af; letter-spacing: .06em; margin-bottom: 2.5rem; }
+.mx-card { border-radius: 1.25rem; padding: 1.5rem; }
+.mx-btn {
+    display: inline-block; color: #fff; border: 0; cursor: pointer;
+    padding: .65rem 1.7rem; border-radius: 999px; font-size: .9rem; letter-spacing: .08em;
+}
+.mx-btn.ghost { background: transparent; border: 1px solid rgba(255,255,255,.25); box-shadow: none; }
+.mx-btn.ghost:hover { border-color: #c471ed; box-shadow: 0 0 15px var(--accent-glow); }
+
+/* ---------- 星际来信 ---------- */
+.mx-env-wrap { perspective: 900px; display: flex; flex-direction: column; align-items: center; gap: 1rem; }
+.mx-env {
+    position: relative; width: 280px; height: 185px; cursor: pointer;
+    transition: transform .4s ease, opacity .7s ease;
+    filter: drop-shadow(0 10px 25px rgba(122,28,121,.5));
+    animation: mxFloat 3.5s ease-in-out infinite;
+}
+.mx-env:hover { transform: scale(1.04); }
+.mx-env-body {
+    position: absolute; inset: 0; border-radius: 8px;
+    background: linear-gradient(160deg, #9b2f99, #4b1049);
+    border: 1px solid rgba(255,255,255,.2);
+}
+.mx-env-body::before { /* 信封下部折角 */
+    content: ''; position: absolute; inset: 0; border-radius: 8px;
+    background: linear-gradient(to top right, rgba(0,0,0,.25) 50%, transparent 50%),
+                linear-gradient(to top left, rgba(0,0,0,.25) 50%, transparent 50%);
+    clip-path: polygon(0 100%, 50% 45%, 100% 100%);
+}
+.mx-env-flap {
+    position: absolute; top: 0; left: 0; width: 100%; height: 56%;
+    background: linear-gradient(180deg, #b13eaf, #7A1C79);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform-origin: top; transition: transform .8s ease; z-index: 2;
+}
+.mx-env.open .mx-env-flap { transform: rotateX(180deg); }
+.mx-env-seal {
+    position: absolute; left: 50%; top: 52%; transform: translate(-50%,-50%);
+    z-index: 3; font-size: 1.8rem; animation: mxBeat 1.3s ease-in-out infinite;
+    transition: opacity .3s ease;
+}
+.mx-env.open .mx-env-seal { opacity: 0; }
+.mx-env.gone { opacity: 0; transform: translateY(30px) scale(.9); pointer-events: none; }
+@keyframes mxFloat { 0%,100% { margin-top: 0; } 50% { margin-top: -10px; } }
+@keyframes mxBeat { 0%,100% { transform: translate(-50%,-50%) scale(1); } 50% { transform: translate(-50%,-50%) scale(1.25); } }
+
+.mx-paper {
+    display: none; max-width: 36rem; width: 100%; margin: 0 auto; text-align: left;
+    padding: 2rem 2rem 1.6rem; border-radius: 1rem;
+    background: linear-gradient(160deg, rgba(255,250,240,.96), rgba(244,232,250,.95));
+    color: #3a2540; box-shadow: 0 15px 50px rgba(122,28,121,.45);
+    transform: translateY(30px); opacity: 0; transition: all .8s cubic-bezier(.25,1,.5,1);
+}
+.mx-paper.show { display: block; }
+.mx-paper.in { transform: none; opacity: 1; }
+.mx-paper-text { white-space: pre-wrap; line-height: 2; font-size: 1rem; min-height: 8rem; }
+.mx-paper-text::after { content: '|'; animation: mxBlink 1s steps(1) infinite; color: #7A1C79; }
+.mx-paper-text.done::after { content: ''; }
+.mx-paper-sign { text-align: right; margin-top: 1rem; font-family: 'Cinzel', serif; color: #7A1C79; }
+.mx-paper-actions { text-align: center; margin-top: 1rem; }
+@keyframes mxBlink { 50% { opacity: 0; } }
+
+/* ---------- 摘星游戏 ---------- */
+.mx-game-box { position: relative; max-width: 720px; margin: 0 auto; overflow: hidden; padding: 0; }
+.mx-game-box canvas { width: 100%; display: block; touch-action: manipulation; cursor: crosshair; background: radial-gradient(circle at 50% 120%, rgba(122,28,121,.35), transparent 70%); }
+.mx-hud { display: flex; justify-content: space-between; padding: .8rem 1.2rem; font-family: 'Cinzel', serif; letter-spacing: .1em; border-bottom: 1px solid rgba(255,255,255,.08); }
+.mx-hud b { color: #f9d423; }
+.mx-game-overlay {
+    position: absolute; inset: 0; top: 2.9rem; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: .9rem; padding: 1.5rem;
+    background: rgba(5,5,16,.72); backdrop-filter: blur(4px); transition: opacity .4s ease;
+}
+.mx-game-overlay.hide { opacity: 0; pointer-events: none; }
+.mx-game-overlay h3 { font-size: 1.6rem; }
+
+/* ---------- 星愿留言板 ---------- */
+.mx-wish-form { display: flex; gap: .6rem; max-width: 36rem; margin: 0 auto 1.5rem; flex-wrap: wrap; justify-content: center; }
+.mx-input {
+    flex: 1 1 14rem; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.2);
+    border-radius: 999px; padding: .65rem 1.2rem; color: #fff; outline: none; font-size: .9rem;
+    transition: all .3s ease; min-width: 0;
+}
+.mx-input::placeholder { color: rgba(255,255,255,.35); }
+.mx-input:focus { border-color: #c471ed; box-shadow: 0 0 14px var(--accent-glow); }
+.mx-sky {
+    position: relative; height: 320px; max-width: 760px; margin: 0 auto; overflow: hidden;
+    border-radius: 1.25rem; padding: 0;
+    background: radial-gradient(circle at 30% 20%, rgba(122,28,121,.25), transparent 60%), rgba(255,255,255,.02);
+}
+.mx-sky-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,.3); font-size: .9rem; }
+.mx-star {
+    position: absolute; background: none; border: 0; cursor: pointer; font-size: 1.5rem; line-height: 1;
+    transform: translate(-50%,-50%); color: #ffe27a; text-shadow: 0 0 12px rgba(255,226,122,.9);
+    animation: mxTwinkle 3s ease-in-out infinite, mxPop .7s cubic-bezier(.25,1.6,.5,1);
+    transition: font-size .2s ease;
+}
+.mx-star:hover, .mx-star.sel { font-size: 2.1rem; }
+.mx-star.sel { color: #ff9ad5; text-shadow: 0 0 18px rgba(255,154,213,1); }
+@keyframes mxTwinkle { 0%,100% { opacity: .55; } 50% { opacity: 1; } }
+@keyframes mxPop { from { transform: translate(-50%,-50%) scale(0); } to { transform: translate(-50%,-50%) scale(1); } }
+.mx-bubble {
+    max-width: 760px; margin: 1rem auto 0; min-height: 3.4rem; padding: .9rem 1.2rem;
+    border-radius: 1rem; text-align: left; color: #e5e7eb; font-size: .95rem;
+    display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+}
+.mx-bubble small { display: block; color: #94a3b8; margin-top: .2rem; }
+.mx-bubble button { background: none; border: 0; color: #94a3b8; cursor: pointer; font-size: .8rem; white-space: nowrap; }
+.mx-bubble button:hover { color: #ff7ab8; }
+
+/* ---------- 灯箱(相册放大) ---------- */
+#mx-lightbox {
+    position: fixed; inset: 0; z-index: 10000; display: flex; align-items: center; justify-content: center;
+    background: rgba(5,5,16,.88); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    opacity: 0; visibility: hidden; transition: all .4s ease; padding: 1rem;
+}
+#mx-lightbox.active { opacity: 1; visibility: visible; }
+.mx-lb-inner { max-width: 760px; width: 100%; text-align: center; transform: scale(.94); transition: transform .4s ease; }
+#mx-lightbox.active .mx-lb-inner { transform: none; }
+.mx-lb-inner img { max-width: 100%; max-height: 66vh; margin: 0 auto; border-radius: .75rem; box-shadow: 0 0 40px rgba(122,28,121,.5); }
+.mx-lb-cap h3 { font-family: 'Cinzel', serif; font-size: 1.3rem; margin-top: 1rem; }
+.mx-lb-cap p { color: #cbd5e1; font-size: .95rem; margin-top: .4rem; }
+.mx-lb-bar { display: flex; justify-content: center; align-items: center; gap: 1.2rem; margin-top: 1rem; }
+.mx-lb-btn {
+    background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.2); color: #fff;
+    width: 44px; height: 44px; border-radius: 50%; font-size: 1.1rem; cursor: pointer; transition: all .3s ease;
+}
+.mx-lb-btn:hover { border-color: #c471ed; box-shadow: 0 0 14px var(--accent-glow); }
+#mx-lb-like.liked { color: #ff5a9d; border-color: #ff5a9d; }
+#mx-lb-close { position: absolute; top: 1.2rem; right: 1.5rem; font-size: 1.8rem; }
+
+/* ---------- 弹窗内的互动(美食/愿望/签) ---------- */
+.mx-roll-box {
+    margin-top: 1.2rem; padding: 1rem; border-radius: .9rem; text-align: center;
+    background: rgba(255,255,255,.05); border: 1px dashed rgba(196,113,237,.5);
+    font-size: 1.5rem; font-family: 'Cinzel', serif; color: #fff; min-height: 4rem;
+    display: flex; align-items: center; justify-content: center;
+}
+.mx-roll-box.rolling { color: #f9d423; }
+.mx-roll-box.final { animation: mxPopIn .6s cubic-bezier(.25,1.6,.5,1); text-shadow: 0 0 18px rgba(249,212,35,.8); }
+@keyframes mxPopIn { from { transform: scale(.6); } to { transform: scale(1); } }
+
+.mx-wish-list li { cursor: pointer; transition: all .3s ease; list-style: none; margin-left: 0; }
+.mx-wish-list li::before { content: '☆ '; color: #c471ed; }
+.mx-wish-list li.mx-done { text-decoration: line-through; opacity: .5; }
+.mx-wish-list li.mx-done::before { content: '★ '; color: #f9d423; }
+.mx-wish-list li .mx-del { margin-left: .6rem; color: #94a3b8; font-size: .8rem; }
+.mx-wish-list li .mx-del:hover { color: #ff7ab8; }
+.mx-wish-add { display: flex; gap: .5rem; margin-top: 1rem; }
+.mx-wish-add .mx-input { padding: .5rem 1rem; }
+.mx-wish-add .mx-btn { padding: .5rem 1.1rem; }
+.mx-progress-txt { margin-top: .8rem; font-size: .8rem; color: #9ca3af; letter-spacing: .08em; }
+
+.mx-tube { font-size: 3.5rem; display: inline-block; transform-origin: 50% 90%; }
+.mx-tube.shake { animation: mxShake .25s linear infinite; }
+@keyframes mxShake { 0%,100% { transform: rotate(-14deg); } 50% { transform: rotate(14deg); } }
+.mx-fort-card {
+    margin-top: 1.2rem; padding: 1.2rem; border-radius: .9rem; text-align: center;
+    background: linear-gradient(160deg, rgba(122,28,121,.45), rgba(5,5,16,.6));
+    border: 1px solid rgba(196,113,237,.5); animation: mxPopIn .6s cubic-bezier(.25,1.6,.5,1);
+}
+.mx-fort-lv { font-family: 'Cinzel', serif; font-size: 2rem; color: #f9d423; text-shadow: 0 0 15px rgba(249,212,35,.6); }
+.mx-fort-txt { margin-top: .6rem; color: #e5e7eb; }
+.mx-fort-lucky { margin-top: .8rem; font-size: .8rem; color: #c4b5fd; letter-spacing: .06em; }
+
+/* ---------- 爱心雨 ---------- */
+.mx-rain { position: fixed; top: -40px; z-index: 9991; pointer-events: none; animation: mxRain linear forwards; }
+@keyframes mxRain { to { transform: translateY(110vh) rotate(360deg); opacity: .2; } }
+
+@media (prefers-reduced-motion: reduce) {
+    .mx-env, .mx-star, .mx-env-seal { animation: none; }
+}
